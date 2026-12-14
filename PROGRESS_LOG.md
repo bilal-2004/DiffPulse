@@ -1,6 +1,6 @@
 # DiffPulse - Weekly Progress Log
 
-## Week 1: 10–13 December 2026
+## Week 1: 10-13 December 2026
 
 **Team Member:** Muhammad Bilal Masood  
 **Responsibility:** Frontend Development  
@@ -42,6 +42,7 @@
 | 808e26f | Routing, error recovery and notifications |
 | 7e801d2 | Bundle optimization and branding |
 | f479a1e | Development environment configuration |
+| a897709 | Weekly progress and resolved development issues |
 
 ### 3. Verification Results
 
@@ -63,14 +64,14 @@ Seven frontend development issues were documented in BUG_LOG.md, including depen
 
 The largest JavaScript chunk was reduced from 594.64 KB to 180.36 KB through dependency-based code splitting.
 
-### 5. Current Contribution Status
+### 5. Contribution Status at End of Week 1
 
-- Meaningful commits pushed: 11
+- Meaningful commits pushed: 12
 - Distinct commit days tracked: 2
 - Minimum required commits: 15
 - Minimum required commit days: 5
 - Active branch: feature/frontend-architecture
-- Pull request and teammate review: Pending
+- Formal teammate pull request review: Pending
 
 ### 6. Planned Tasks for Next Week
 
@@ -87,4 +88,29 @@ The largest JavaScript chunk was reduced from 594.64 KB to 180.36 KB through dep
 
 The planned frontend functionality has been implemented using mock backend services. Production compilation, linting and selected responsive layouts have been verified.
 
-Real backend integration, automated testing and formal teammate review remain pending.
+Real backend integration, automated testing and formal teammate review remained pending at the end of Week 1.
+
+---
+
+## Week 2: 14-20 December 2026
+
+**Team Member:** Muhammad Bilal Masood  
+**Responsibility:** Frontend Development  
+**Progress Updated:** 14 December 2026
+
+### 1. Completed Tasks
+
+- Reviewed frontend testing requirements provided by the backend teammate.
+- Configured Vitest and React Testing Library.
+- Configured the jsdom testing environment.
+- Implemented reusable test setup and dialog compatibility support.
+- Added automated test execution scripts.
+- Implemented all nine required frontend test scenarios.
+- Verified role-based frontend permissions.
+- Verified finding dismissal validation.
+- Verified changelog approval restrictions.
+- Verified analysis polling using simulated timers.
+- Verified failed analysis error handling.
+- Verified user-friendly API error messages.
+- Verified Markdown report filename, format and content.
+- Resolved testing-related

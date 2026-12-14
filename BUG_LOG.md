@@ -192,15 +192,147 @@ Configured Rollup manualChunks to separate React, Markdown, icons and API depend
 
 ---
 
+## BUG-008: Incorrect Validation Test Property
+
+- **Date:** 14 December 2026
+- **Reported by:** Muhammad Bilal Masood
+- **Module:** Automated PR Validation Testing
+- **Category:** Test Implementation
+- **Severity:** Low
+- **Status:** Resolved
+
+### Description
+The initial PR URL validation test referenced an incorrect property in the validation result.
+
+### Root Cause
+The test referenced the valid property, whereas the actual ValidationResult interface defines isValid.
+
+### Resolution
+Updated the test assertions to use the isValid property without modifying the production validation utility.
+
+### Verification
+TC-01 successfully verified valid GitHub PR URLs, non-GitHub URLs and URLs without a PR number.
+
+### Fix Commit
+`439267f`
+
+---
+
+## BUG-009: Native Dialog Compatibility in Test Environment
+
+- **Date:** 14 December 2026
+- **Reported by:** Muhammad Bilal Masood
+- **Module:** Automated Component Testing
+- **Category:** Test Environment Compatibility
+- **Severity:** Low
+- **Status:** Resolved
+
+### Description
+The simulated browser environment required compatibility support for native HTML dialog methods used by the finding dismissal component.
+
+### Root Cause
+The jsdom environment does not provide complete native dialog functionality.
+
+### Resolution
+Added conditional implementations of HTMLDialogElement.showModal() and HTMLDialogElement.close() in the shared test setup.
+
+The compatibility changes are restricted to the automated testing environment.
+
+### Verification
+TC-03 successfully verified that finding dismissal remains disabled until a valid reason is provided.
+
+### Fix Commit
+`7b45d31`
+
+---
+
+## BUG-010: Unsupported Testing Library Query Option
+
+- **Date:** 14 December 2026
+- **Reported by:** Muhammad Bilal Masood
+- **Module:** Automated Changelog Testing
+- **Category:** TypeScript Compatibility
+- **Severity:** Low
+- **Status:** Resolved
+
+### Description
+The changelog approval test encountered a TypeScript TS2769 error when locating the approval button.
+
+### Root Cause
+The getByRole-compatible query options do not support the exact property used in the initial test implementation.
+
+### Resolution
+Replaced the unsupported exact option with an anchored regular expression matching the Approve button's accessible name.
+
+### Verification
+TC-04 successfully verified that approval is disabled and the blocking reason is displayed.
+
+TypeScript compilation and the production build completed successfully.
+
+### Fix Commit
+`439267f`
+
+---
+
+## BUG-011: Unused Parameter in Markdown Download Test
+
+- **Date:** 14 December 2026
+- **Reported by:** Muhammad Bilal Masood
+- **Module:** Automated Review Report Testing
+- **Category:** Code Quality
+- **Severity:** Low
+- **Status:** Resolved
+
+### Description
+ESLint reported an unused parameter error in ReviewReportTab.test.tsx at line 63.
+
+### Root Cause
+The mocked createObjectURL function declared a Blob parameter named _blob without using it inside the function.
+
+The declaration violated the @typescript-eslint/no-unused-vars rule.
+
+### Resolution
+Replaced the function implementation with a typed Vitest mock and mockReturnValue.
+
+This preserved the Blob parameter type and allowed the generated file content to be inspected without declaring an unused parameter.
+
+### Verification
+- ESLint errors: 0
+- ESLint warnings: 0
+- TC-09: Passed
+- Total automated tests passed: 9 out of 9
+- Production build: Successful
+- Production build time: 11.11 seconds
+
+### Fix Commit
+`439267f`
+
+---
+
 ## Bug Summary
 
 | Metric | Count |
 |---|---:|
-| Total recorded issues | 7 |
-| Resolved | 7 |
+| Total recorded issues | 11 |
+| Resolved | 11 |
 | Unresolved recorded issues | 0 |
 | High severity | 0 |
 | Medium severity | 3 |
-| Low severity | 4 |
+| Low severity | 8 |
+| Frontend development issues | 7 |
+| Additional automated testing issues | 4 |
 
-**Note:** These issues were identified during frontend development and manual verification. Real backend integration and automated testing remain pending. Additional integration defects will be recorded when encountered.
+## Final Verification
+
+| Verification | Result |
+|---|---|
+| Automated frontend tests | 9/9 Passed |
+| Test success rate | 100% |
+| ESLint errors | 0 |
+| ESLint warnings | 0 |
+| TypeScript compilation | Passed |
+| Production build | Passed |
+
+**Note:** These issues were identified during frontend development, manual verification and automated testing. Testing-related issues are distinguished from production application defects.
+
+All recorded issues have been resolved. Automated frontend tests use mocked API responses and simulated browser functionality. Real backend integration and end-to-end testing remain pending. Additional integration defects will be documented when encountered.
