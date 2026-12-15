@@ -28,13 +28,19 @@ class AnalysisController extends Controller
         return AnalysisResource::collection($this->analyses->history($repository));
     }
 
-    /** POST /api/repositories/{id}/analyses { pr_url }  ->  201 Analysis (status "queued") */
+    /**
+     * POST /api/repositories/{id}/analyses { pr_url }
+     *   ->  201 Analysis (status "queued") for a new analysis
+     *   ->  200 Analysis when the same PR at the same commit was already analyzed (F14)
+     */
     public function store(SubmitAnalysisRequest $request, Repository $repository): JsonResponse
     {
         // SubmitAnalysisRequest has already checked membership and the link.
         $analysis = $this->analyses->submit($repository, $request->user(), $request->pullRequestUrl());
 
-        return (new AnalysisResource($analysis->load('submitter')))->response()->setStatusCode(201);
+        return (new AnalysisResource($analysis->load('submitter')))
+            ->response()
+            ->setStatusCode($analysis->wasRecentlyCreated ? 201 : 200);
     }
 
     /** GET /api/analyses/{id}  ->  200 Analysis. The progress screen asks this every 2 seconds (F13). */

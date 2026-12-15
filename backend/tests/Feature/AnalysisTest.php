@@ -68,6 +68,7 @@ class AnalysisTest extends TestCase
     public function test_submitting_creates_a_queued_analysis_and_starts_the_background_job(): void
     {
         Queue::fake(); // keep the job waiting, to see the state right after submitting
+        $this->fakePullRequest([self::ghFile('src/a.php', 3)]); // read once at submit, for the cache check (F14)
 
         $this->submit()
             ->assertCreated()
