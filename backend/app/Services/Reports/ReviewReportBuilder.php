@@ -7,6 +7,7 @@ use App\Enums\AnalysisStrategy;
 use App\Enums\FindingStatus;
 use App\Models\Analysis;
 use App\Models\Finding;
+use App\Support\MarkdownText;
 use Illuminate\Support\Collection;
 
 /**
@@ -138,23 +139,13 @@ class ReviewReportBuilder
         })->values();
     }
 
-    /** One line of plain text: every Markdown and HTML character is escaped. */
     private function text(string $value): string
     {
-        $value = trim(preg_replace('/\s+/', ' ', $value));
-        $value = str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $value);
-
-        return preg_replace('/[\\\\`*_{}\[\]()#!|~]/', '\\\\$0', $value);
+        return MarkdownText::plain($value);
     }
 
-    /**
-     * The AI summary keeps its line breaks, bold text, lists and `code`,
-     * but can't contain links, images or HTML.
-     */
     private function aiText(string $value): string
     {
-        $value = str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], trim($value));
-
-        return preg_replace('/[\\\\\[\]()!|]/', '\\\\$0', $value);
+        return MarkdownText::withFormatting($value);
     }
 }
