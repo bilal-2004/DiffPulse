@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\RepositoryController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,5 +31,13 @@ Route::middleware('auth:sanctum')->group(function () {
     //   GET  /api/repositories/{id}   one repository's details
     Route::apiResource('repositories', RepositoryController::class)->only(['index', 'store', 'show']);
 
-    // Next parts (members, analyses, findings, changelog) will be added here.
+    // Members (F7, F8):
+    //   GET    /api/repositories/{id}/members            list members (any member)
+    //   POST   /api/repositories/{id}/members            add a member by email (Maintainer)
+    //   DELETE /api/repositories/{id}/members/{userId}   remove a member (Maintainer)
+    Route::get('repositories/{repository}/members', [MemberController::class, 'index']);
+    Route::post('repositories/{repository}/members', [MemberController::class, 'store']);
+    Route::delete('repositories/{repository}/members/{user}', [MemberController::class, 'destroy']);
+
+    // Next parts (analyses, findings, changelog) will be added here.
 });
