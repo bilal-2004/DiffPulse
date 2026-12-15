@@ -14,6 +14,11 @@ return [
     |
     */
 
+    // Optional. Without a token GitHub allows 60 requests an hour; with one, 5000.
+    'github' => [
+        'token' => env('GITHUB_TOKEN'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
