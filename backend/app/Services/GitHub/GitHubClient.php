@@ -5,6 +5,7 @@ namespace App\Services\GitHub;
 use App\Exceptions\GitHubRateLimitedException;
 use App\Exceptions\GitHubUnavailableException;
 use App\Exceptions\PrivateRepositoryException;
+use App\Exceptions\PrNotFoundException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -16,11 +17,15 @@ use Illuminate\Support\Facades\Log;
  *
  * Keeping every GitHub call here means the rest of the app never deals
  * with HTTP details, and tests can fake GitHub with Http::fake().
- * Part 3 (fetching pull requests) will add more methods to this class.
  */
 class GitHubClient
 {
     private const BASE_URL = 'https://api.github.com';
+
+    /** GitHub sends at most 100 files per page and at most 3000 files per pull request. */
+    private const FILES_PER_PAGE = 100;
+
+    private const MAX_FILE_PAGES = 30;
 
     /**
      * Looks up a public repository (F5).
@@ -48,6 +53,60 @@ class GitHubClient
             'name' => $response->json('name'),
             'url' => $response->json('html_url'),
         ];
+    }
+
+    /**
+     * Reads a pull request's title and latest commit (F10).
+     *
+     * @throws PrNotFoundException when there is no such pull request
+     */
+    public function getPullRequest(string $owner, string $name, int $number): PullRequest
+    {
+        $response = $this->get("/repos/{$owner}/{$name}/pulls/{$number}");
+
+        if ($response->status() === 404) {
+            throw new PrNotFoundException;
+        }
+
+        $this->failUnlessOk($response);
+
+        return new PullRequest(
+            number: $number,
+            title: (string) $response->json('title'),
+            headSha: (string) $response->json('head.sha'),
+        );
+    }
+
+    /**
+     * Reads every file the pull request changes, page by page (F10).
+     *
+     * @return ChangedFile[]
+     */
+    public function getPullRequestFiles(string $owner, string $name, int $number): array
+    {
+        $files = [];
+
+        for ($page = 1; $page <= self::MAX_FILE_PAGES; $page++) {
+            $response = $this->get("/repos/{$owner}/{$name}/pulls/{$number}/files?per_page=".self::FILES_PER_PAGE."&page={$page}");
+
+            if ($response->status() === 404) {
+                throw new PrNotFoundException;
+            }
+
+            $this->failUnlessOk($response);
+
+            $items = $response->json() ?? [];
+
+            foreach ($items as $item) {
+                $files[] = ChangedFile::fromGitHub($item);
+            }
+
+            if (count($items) < self::FILES_PER_PAGE) {
+                break; // a page that is not full is the last page
+            }
+        }
+
+        return $files;
     }
 
     /** Sends a GET request and turns "could not connect" into our own error. */
