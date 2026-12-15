@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\AiRetryNotAllowedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Analyses\SubmitAnalysisRequest;
 use App\Http\Resources\AnalysisResource;
-use App\Jobs\RetryAiReview;
 use App\Models\Analysis;
-use App\Models\Changelog;
-use App\Models\RepositoryMember;
 use App\Models\Repository;
 use App\Services\AnalysisService;
 use Illuminate\Http\JsonResponse;
@@ -42,34 +40,20 @@ class AnalysisController extends Controller
     /** GET /api/analyses/{id}  ->  200 Analysis. The progress screen asks this every 2 seconds (F13). */
     public function show(Analysis $analysis): AnalysisResource
     {
-        Gate::authorize('view', $analysis->repository);
+        Gate::authorize('view', $analysis); // members of its repository only (AnalysisPolicy)
 
         return new AnalysisResource($analysis->load('submitter'));
     }
 
-    /** POST /api/analyses/{id}/retry-ai */
-    public function retryAi(Analysis $analysis)
+    /** POST /api/analyses/{id}/retry-ai  ->  200 Analysis with ai_status "pending" (Maintainer or submitter) */
+    public function retryAi(Analysis $analysis): AnalysisResource
     {
-        Gate::authorize('view', $analysis->repository);
-        $user = request()->user();
+        Gate::authorize('view', $analysis);
 
-        $role = RepositoryMember::where('repository_id', $analysis->repository_id)->where('user_id', $user->id)->first();
-        if (! ($role && $role->role->value == 'maintainer') && $analysis->submitted_by != $user->id) {
-            return response()->json(['error' => ['code' => 'AI_RETRY_NOT_ALLOWED', 'message' => 'Only the Maintainer or the person who submitted this pull request can retry the AI review.']], 409);
+        if (! request()->user()->can('retryAi', $analysis)) {
+            throw new AiRetryNotAllowedException('Only the Maintainer or the person who submitted this pull request can retry the AI review.');
         }
 
-        if ($analysis->status->value == 'done' && ($analysis->ai_status->value == 'pending' || $analysis->ai_status->value == 'running')) {
-            return response()->json(['error' => ['code' => 'AI_RETRY_IN_PROGRESS', 'message' => 'The AI review is already running. Please wait for it to finish.']], 409);
-        }
-
-        $changelog = Changelog::where('analysis_id', $analysis->id)->first();
-        if ($analysis->status->value != 'done' || $analysis->ai_status->value != 'failed' || ($changelog && $changelog->status->value == 'approved')) {
-            return response()->json(['error' => ['code' => 'AI_RETRY_NOT_ALLOWED', 'message' => 'The AI review can only be retried after it has failed.']], 409);
-        }
-
-        $analysis->update(['ai_status' => 'pending', 'ai_error_code' => null, 'ai_error_message' => null]);
-        RetryAiReview::dispatch($analysis);
-
-        return new AnalysisResource($analysis->refresh()->load('submitter'));
+        return new AnalysisResource($this->analyses->retryAi($analysis)->load('submitter'));
     }
 }
