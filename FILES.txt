@@ -1,28 +1,29 @@
-DiffPulse backend - Part 3: Submit and fetch a PR
-First:  git checkout main  ->  git pull  ->  git checkout -b feature/pr-analysis
+DiffPulse backend - Part 4: Rule checks
+First:  git checkout main  ->  git pull  ->  git checkout -b feature/rule-checks
 Then unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all".
 
-NEW files (16)
-  backend/app/Support/GitHubPullRequestUrl.php
-  backend/app/Services/GitHub/PullRequest.php
-  backend/app/Services/GitHub/ChangedFile.php
-  backend/app/Services/Analysis/NoiseFilter.php
-  backend/app/Services/Analysis/AnalysisPipeline.php
-  backend/app/Services/AnalysisService.php
-  backend/app/Jobs/ProcessAnalysis.php
-  backend/app/Exceptions/InvalidPrUrlException.php
-  backend/app/Exceptions/PrNotFoundException.php
-  backend/app/Exceptions/EmptyDiffException.php
-  backend/app/Http/Requests/Analyses/SubmitAnalysisRequest.php
-  backend/app/Http/Resources/AnalysisResource.php
-  backend/app/Http/Controllers/Api/AnalysisController.php
-  backend/tests/Unit/GitHubPullRequestUrlTest.php
-  backend/tests/Unit/NoiseFilterTest.php
-  backend/tests/Feature/AnalysisTest.php
+NEW files (14)
+  backend/app/Services/Checks/RuleCheck.php
+  backend/app/Services/Checks/FindingDraft.php
+  backend/app/Services/Checks/SecretLeakCheck.php
+  backend/app/Services/Checks/DebugLeftoverCheck.php
+  backend/app/Services/Checks/MissingTestsCheck.php
+  backend/app/Services/Checks/LargeFileCheck.php
+  backend/app/Services/Checks/RuleChecks.php
+  backend/tests/Unit/ChangedFileTest.php
+  backend/tests/Unit/Checks/CheckTestHelpers.php
+  backend/tests/Unit/Checks/SecretLeakCheckTest.php
+  backend/tests/Unit/Checks/DebugLeftoverCheckTest.php
+  backend/tests/Unit/Checks/MissingTestsCheckTest.php
+  backend/tests/Unit/Checks/LargeFileCheckTest.php
+  backend/tests/Feature/RuleChecksPipelineTest.php
 
 CHANGED files (2)
-  backend/app/Services/GitHub/GitHubClient.php   (reads pull requests and their files)
-  backend/routes/api.php                         (3 new routes)
+  backend/app/Services/GitHub/ChangedFile.php         (new addedLines() method)
+  backend/app/Services/Analysis/AnalysisPipeline.php  (runs the checks and saves findings)
 
-Then:  cd backend  ->  php artisan test   (expect 95 passed)
-To run it for real you need TWO terminals in backend:  php artisan serve   and   php artisan queue:work
+Then:  cd backend  ->  php artisan test   (expect 116 passed)
+Restart "php artisan queue:work" so it picks up the new code.
+
+BEFORE YOU PUSH: run "git status". It must say "nothing to commit, working tree clean".
+If it lists files, you have not committed them yet: git add them and commit first.
