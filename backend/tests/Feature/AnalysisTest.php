@@ -169,6 +169,21 @@ class AnalysisTest extends TestCase
         $this->getJson("/api/analyses/{$id}")->assertJsonPath('error.code', 'RATE_LIMITED');
     }
 
+    public function test_the_useful_files_are_kept_for_the_changelog(): void
+    {
+        $this->fakePullRequest([
+            ['filename' => 'src/new.php', 'status' => 'added', 'additions' => 5, 'deletions' => 0, 'patch' => '@@ -0,0 +1 @@'],
+            ['filename' => 'package-lock.json', 'status' => 'modified', 'additions' => 900, 'deletions' => 0, 'patch' => '@@ -1 +1 @@'],
+        ]);
+
+        $id = $this->submit()->json('id');
+
+        $this->assertSame(
+            [['path' => 'src/new.php', 'status' => 'added', 'additions' => 5, 'deletions' => 0]],
+            Analysis::find($id)->changed_files,
+        );
+    }
+
     public function test_files_are_read_page_by_page(): void
     {
         $page1 = array_map(fn ($i) => self::ghFile("src/f{$i}.php", 1), range(1, 100));

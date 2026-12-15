@@ -1,25 +1,32 @@
-DiffPulse backend - Part 7: Findings and review report
-First:  git checkout main  ->  git pull  ->  git checkout -b feature/findings-report
+DiffPulse backend - Part 8: Changelog
+First:  git checkout main  ->  git pull  ->  git checkout -b feature/changelog
 Then unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all".
 
 Files in this zip (new and changed):
   FILES.txt
-  backend/app/Exceptions/AnalysisNotFinishedException.php
-  backend/app/Exceptions/FindingAlreadyDecidedException.php
-  backend/app/Http/Controllers/Api/FindingController.php
-  backend/app/Http/Controllers/Api/ReviewReportController.php
-  backend/app/Http/Requests/Findings/DecideFindingRequest.php
-  backend/app/Http/Resources/FindingResource.php
-  backend/app/Services/FindingService.php
+  backend/app/Exceptions/ChangelogApprovedException.php
+  backend/app/Exceptions/ChangelogBlockedException.php
+  backend/app/Http/Controllers/Api/ChangelogController.php
+  backend/app/Http/Requests/Changelogs/UpdateChangelogRequest.php
+  backend/app/Http/Resources/ChangelogResource.php
+  backend/app/Models/Analysis.php
+  backend/app/Services/Analysis/AnalysisPipeline.php
+  backend/app/Services/ChangelogService.php
+  backend/app/Services/Reports/ChangelogDraftBuilder.php
   backend/app/Services/Reports/ReviewReportBuilder.php
+  backend/app/Support/MarkdownText.php
+  backend/database/migrations/2026_12_15_000007_add_changed_files_to_analyses_table.php
   backend/routes/api.php
-  backend/tests/Feature/FindingTest.php
-  backend/tests/Feature/ReviewReportTest.php
+  backend/tests/Feature/AnalysisTest.php
+  backend/tests/Feature/ChangelogTest.php
 
-Only backend/routes/api.php is changed; all the others are new.
-No new packages and no .env changes. In the backend folder:
-  1. php artisan test          (expect 155 passed)
-  2. Restart php artisan queue:work
+THEN, in the backend folder, in this order:
+  1. php artisan migrate       (adds one column, changed_files, to the analyses table)
+  2. php artisan test          (expect 170 passed)
+  3. Restart php artisan queue:work
+
+Analyses made before this part have no saved file list, so their changelog draft
+lists only what the AI summary and findings give. Submit a new PR to see the full draft.
 
 BEFORE YOU PUSH: run "git status". It must say "nothing to commit, working tree clean".
 Never commit your .env file.
