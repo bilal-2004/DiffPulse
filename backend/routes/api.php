@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\RepositoryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,5 +24,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('me', [AuthController::class, 'me']);
 
-    // Steps 3+ (repositories, analyses, findings, changelog) will be added here.
+    // Repositories (F4, F5, F6):
+    //   GET  /api/repositories        list my repositories (dashboard)
+    //   POST /api/repositories        add a repository by URL
+    //   GET  /api/repositories/{id}   one repository's details
+    Route::apiResource('repositories', RepositoryController::class)->only(['index', 'store', 'show']);
+
+    // Next parts (members, analyses, findings, changelog) will be added here.
 });
