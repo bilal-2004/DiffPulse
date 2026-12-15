@@ -38,4 +38,37 @@ final class ChangedFile
     {
         return strtolower(basename($this->path));
     }
+
+    /**
+     * The lines this PR ADDS, keyed by their line number in the new file.
+     * Checks only look at added lines: a secret that was removed is good news.
+     *
+     * A patch looks like this:
+     *
+     *   @@ -10,3 +10,4 @@        <- "the new part starts at line 10"
+     *    unchanged line          <- starts with a space: line 10
+     *   -removed line            <- starts with "-": not in the new file
+     *   +added line              <- starts with "+": line 11, this one is returned
+     *
+     * @return array<int, string> e.g. [11 => 'added line']
+     */
+    public function addedLines(): array
+    {
+        $added = [];
+        $lineNumber = 0;
+
+        foreach (preg_split('/\r\n|\n/', (string) $this->patch) as $line) {
+            if (preg_match('/^@@ -\d+(?:,\d+)? \+(\d+)/', $line, $match)) {
+                $lineNumber = (int) $match[1]; // a new section ("hunk") starts here
+            } elseif (str_starts_with($line, '+')) {
+                $added[$lineNumber] = substr($line, 1);
+                $lineNumber++;
+            } elseif (str_starts_with($line, ' ')) {
+                $lineNumber++; // unchanged line, still part of the new file
+            }
+            // lines starting with "-" (removed) or "\" (no newline note) are skipped
+        }
+
+        return $added;
+    }
 }
