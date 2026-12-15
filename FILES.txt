@@ -1,16 +1,24 @@
-DiffPulse backend - Part 6: Progress, caching and history
-First:  git checkout main  ->  git pull  ->  git checkout -b feature/analysis-cache
+DiffPulse backend - Part 7: Findings and review report
+First:  git checkout main  ->  git pull  ->  git checkout -b feature/findings-report
 Then unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all".
 
 Files in this zip (new and changed):
   FILES.txt
-  backend/app/Http/Controllers/Api/AnalysisController.php      (changed)
-  backend/app/Services/AnalysisService.php                     (changed)
-  backend/tests/Feature/AnalysisTest.php                       (changed: one test)
-  backend/tests/Feature/AnalysisCacheTest.php                  (new)
+  backend/app/Exceptions/AnalysisNotFinishedException.php
+  backend/app/Exceptions/FindingAlreadyDecidedException.php
+  backend/app/Http/Controllers/Api/FindingController.php
+  backend/app/Http/Controllers/Api/ReviewReportController.php
+  backend/app/Http/Requests/Findings/DecideFindingRequest.php
+  backend/app/Http/Resources/FindingResource.php
+  backend/app/Services/FindingService.php
+  backend/app/Services/Reports/ReviewReportBuilder.php
+  backend/routes/api.php
+  backend/tests/Feature/FindingTest.php
+  backend/tests/Feature/ReviewReportTest.php
 
-No new packages and no .env changes this time. In the backend folder:
-  1. php artisan test          (expect 134 passed)
+Only backend/routes/api.php is changed; all the others are new.
+No new packages and no .env changes. In the backend folder:
+  1. php artisan test          (expect 155 passed)
   2. Restart php artisan queue:work
 
 BEFORE YOU PUSH: run "git status". It must say "nothing to commit, working tree clean".
