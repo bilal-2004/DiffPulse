@@ -7,6 +7,8 @@ use App\Enums\AnalysisStrategy;
 use App\Exceptions\ApiException;
 use App\Exceptions\EmptyDiffException;
 use App\Models\Analysis;
+use App\Services\Checks\FindingDraft;
+use App\Services\Checks\RuleChecks;
 use App\Services\GitHub\ChangedFile;
 use App\Services\GitHub\GitHubClient;
 use Illuminate\Support\Facades\Log;
@@ -20,14 +22,15 @@ use Throwable;
  *
  * Each step saves the new status, so the frontend, which asks every
  * 2 seconds, can show where the analysis is.
- * Part 4 adds the rule-based checks inside checkFiles(), and Part 5 adds
- * the AI review as the "summarizing" step.
+ * The rule-based checks run inside checkFiles(). Part 5 adds the AI
+ * review as the "summarizing" step.
  */
 class AnalysisPipeline
 {
     public function __construct(
         private readonly GitHubClient $github,
         private readonly NoiseFilter $noiseFilter,
+        private readonly RuleChecks $ruleChecks,
     ) {}
 
     public function run(Analysis $analysis): void
@@ -99,18 +102,35 @@ class AnalysisPipeline
     }
 
     /**
-     * Step 4: check each file and count progress, "files 3 of 12" (F13).
-     * The checks themselves are added in Part 4.
+     * Step 4: run the rule checks (F16 to F19) on each file and count
+     * progress, "files 3 of 12" (F13). Findings are saved as soon as each
+     * file is done. Checks that need the whole PR (missing tests) run last.
      *
      * @param  ChangedFile[]  $files
      */
     private function checkFiles(Analysis $analysis, array $files): void
     {
         $this->moveTo($analysis, AnalysisStatus::Checking);
+        $checks = $this->ruleChecks->all();
 
         foreach ($files as $file) {
-            // Part 4: run the rule-based checks on $file here and save the findings.
+            foreach ($checks as $check) {
+                $this->saveFindings($analysis, $check->inspectFile($file));
+            }
+
             $analysis->increment('files_done');
+        }
+
+        foreach ($checks as $check) {
+            $this->saveFindings($analysis, $check->inspectPullRequest($files));
+        }
+    }
+
+    /** @param  FindingDraft[]  $drafts */
+    private function saveFindings(Analysis $analysis, array $drafts): void
+    {
+        foreach ($drafts as $draft) {
+            $analysis->findings()->create($draft->toAttributes());
         }
     }
 
