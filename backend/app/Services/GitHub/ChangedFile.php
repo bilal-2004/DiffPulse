@@ -71,4 +71,34 @@ final class ChangedFile
 
         return $added;
     }
+
+    /**
+     * The patch with each line's number in the NEW file written in front,
+     * so the AI can say exactly which line it means:
+     *
+     *   @@ -10,3 +10,4 @@
+     *     10   unchanged line
+     *          - removed line
+     *     11 + added line
+     */
+    public function numberedPatch(): string
+    {
+        $out = [];
+        $lineNumber = 0;
+
+        foreach (preg_split('/\r\n|\n/', (string) $this->patch) as $line) {
+            if (preg_match('/^@@ -\d+(?:,\d+)? \+(\d+)/', $line, $match)) {
+                $lineNumber = (int) $match[1];
+                $out[] = $line;
+            } elseif (str_starts_with($line, '+')) {
+                $out[] = sprintf('%5d + %s', $lineNumber++, substr($line, 1));
+            } elseif (str_starts_with($line, ' ')) {
+                $out[] = sprintf('%5d   %s', $lineNumber++, substr($line, 1));
+            } elseif (str_starts_with($line, '-')) {
+                $out[] = '      - '.substr($line, 1);
+            }
+        }
+
+        return implode("\n", $out);
+    }
 }

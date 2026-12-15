@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Ai\AiReviewer;
+use App\Services\Ai\ClaudeReviewer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,7 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // "When a class asks for an AiReviewer, give it a ClaudeReviewer."
+        // Tests swap this for a fake reviewer, so they never call the real AI.
+        $this->app->bind(AiReviewer::class, ClaudeReviewer::class);
     }
 
     /**

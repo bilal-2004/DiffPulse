@@ -19,6 +19,14 @@ return [
         'token' => env('GITHUB_TOKEN'),
     ],
 
+    // The AI review (F20). Without a key the app still works: the AI check
+    // is simply marked as failed and the rule-based findings still appear.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('AI_MODEL', 'claude-opus-5-5'),
+        'effort' => env('AI_EFFORT', 'high'), // low, medium, high: lower is faster and cheaper
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

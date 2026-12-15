@@ -7,23 +7,25 @@ use App\Enums\AnalysisStrategy;
 use App\Exceptions\ApiException;
 use App\Exceptions\EmptyDiffException;
 use App\Models\Analysis;
+use App\Services\Ai\AiReviewer;
 use App\Services\Checks\FindingDraft;
 use App\Services\Checks\RuleChecks;
 use App\Services\GitHub\ChangedFile;
 use App\Services\GitHub\GitHubClient;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
  * The steps of one analysis, in order (F10 to F13):
  *
- *   queued -> fetching -> filtering -> checking -> done
+ *   queued -> fetching -> filtering -> checking -> summarizing -> done
  *                (or failed at any step, with an error code and message)
  *
  * Each step saves the new status, so the frontend, which asks every
  * 2 seconds, can show where the analysis is.
- * The rule-based checks run inside checkFiles(). Part 5 adds the AI
- * review as the "summarizing" step.
+ * The rule-based checks run inside checkFiles(). The AI review runs in
+ * the "summarizing" step.
  */
 class AnalysisPipeline
 {
@@ -40,6 +42,7 @@ class AnalysisPipeline
             $files = $this->filter($analysis, $files);
             $this->chooseStrategy($analysis, $files);
             $this->checkFiles($analysis, $files);
+            $this->summarize($analysis, $files);
             $this->finish($analysis);
         } catch (ApiException $e) {
             // An expected problem, e.g. PR_NOT_FOUND or RATE_LIMITED: show it to the user.
@@ -131,6 +134,118 @@ class AnalysisPipeline
     {
         foreach ($drafts as $draft) {
             $analysis->findings()->create($draft->toAttributes());
+        }
+    }
+
+    /**
+     * Step 5: the AI review.
+     *
+     * @param  ChangedFile[]  $files
+     */
+    private function summarize(Analysis $analysis, array $files): void
+    {
+        $this->moveTo($analysis, AnalysisStatus::Summarizing);
+        $analysis->update(['ai_status' => 'running', 'ai_error_code' => null, 'ai_error_message' => null]);
+
+        try {
+            $ai = app(AiReviewer::class);
+            $files2 = [];
+            foreach ($files as $f) {
+                if ($f->patch != null) {
+                    $files2[] = $f;
+                }
+            }
+
+            $findings = [];
+            $fileSummaries = [];
+            $skipped = [];
+            if ($analysis->strategy->value == 'map_reduce') {
+                usort($files2, function ($a, $b) {
+                    return ($b->additions + $b->deletions) - ($a->additions + $a->deletions);
+                });
+                $skipped = array_slice($files2, 20);
+                $files2 = array_slice($files2, 0, 20);
+                foreach ($files2 as $f) {
+                    $out = $ai->review($analysis->pr_title ?? '', [$f]);
+                    foreach ($out->findings as $x) {
+                        $findings[] = $x;
+                    }
+                    foreach ($out->file_summaries as $fs) {
+                        if (! isset($fileSummaries[$fs->file_path])) {
+                            $fileSummaries[$fs->file_path] = trim($fs->summary);
+                        }
+                    }
+                }
+                if (count($fileSummaries) == 0) {
+                    $overall = 'No file in this pull request had a text diff the AI could read.';
+                } else {
+                    $overall = $ai->summarize($analysis->pr_title ?? '', $fileSummaries);
+                }
+            } else {
+                if (count($files2) == 0) {
+                    $overall = 'No file in this pull request had a text diff the AI could read.';
+                } else {
+                    $out = $ai->review($analysis->pr_title ?? '', $files2);
+                    $findings = $out->findings;
+                    foreach ($out->file_summaries as $fs) {
+                        $fileSummaries[$fs->file_path] = trim($fs->summary);
+                    }
+                    $overall = $out->summary;
+                }
+            }
+
+            $summary = trim($overall);
+            if (count($fileSummaries) > 0) {
+                $summary .= "\n\n**Changes per file**";
+                foreach ($fileSummaries as $path => $t) {
+                    $summary .= "\n- `".$path."`: ".$t;
+                }
+            }
+            if (count($skipped) > 0) {
+                $names = [];
+                foreach ($skipped as $f) {
+                    $names[] = $f->path;
+                }
+                $summary .= "\n\n_Not reviewed by the AI (only the 20 largest changes are): ".implode(', ', $names).'._';
+            }
+
+            $paths = [];
+            foreach ($files2 as $f) {
+                $paths[] = $f->path;
+            }
+            foreach ($skipped as $f) {
+                $paths[] = $f->path;
+            }
+
+            DB::transaction(function () use ($analysis, $findings, $summary, $paths) {
+                $analysis->findings()->where('source', 'ai_review')->delete();
+                foreach ($findings as $x) {
+                    if (trim($x->message) == '' || ! in_array($x->file_path, $paths)) {
+                        continue;
+                    }
+                    $line = null;
+                    if ($x->line != null && $x->line > 0) {
+                        $line = $x->line;
+                    }
+                    $sev = $x->severity;
+                    if ($sev != 'high' && $sev != 'medium' && $sev != 'low') {
+                        $sev = 'low';
+                    }
+                    $analysis->findings()->create([
+                        'file_path' => $x->file_path,
+                        'line' => $line,
+                        'severity' => $sev,
+                        'source' => 'ai_review',
+                        'message' => mb_substr('['.$x->category.'] '.trim($x->message), 0, 2000),
+                    ]);
+                }
+                $analysis->update(['summary' => $summary, 'ai_status' => 'completed']);
+            });
+        } catch (ApiException $e) {
+            $analysis->update(['ai_status' => 'failed', 'ai_error_code' => $e->errorCode(), 'ai_error_message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            Log::error('AI review crashed: '.$e->getMessage());
+            $analysis->update(['ai_status' => 'failed', 'ai_error_code' => 'AI_UNAVAILABLE', 'ai_error_message' => 'The AI review stopped unexpectedly. Please try again.']);
         }
     }
 
