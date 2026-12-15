@@ -3,8 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Analysis;
-use App\Models\Changelog;
-use App\Models\RepositoryMember;
+use App\Services\AnalysisService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -33,23 +32,9 @@ class AnalysisResource extends JsonResource
             // The AI review has its own status: it can fail while the rule checks succeed (F20).
             'ai_status' => $this->ai_status->value,
             'ai_error' => $this->ai_error_code ? ['code' => $this->ai_error_code, 'message' => $this->ai_error_message] : null,
-            'can_retry_ai' => $this->canRetry($request),
+            // True only when the retry button would work for THIS user.
+            'can_retry_ai' => app(AnalysisService::class)->canRetryAi($this->resource)
+                && $request->user()->can('retryAi', $this->resource),
         ];
-    }
-
-    private function canRetry(Request $request): bool
-    {
-        $user = $request->user();
-        $role = RepositoryMember::where('repository_id', $this->repository_id)->where('user_id', $user->id)->first();
-        if (! ($role && $role->role->value == 'maintainer') && $this->submitted_by != $user->id) {
-            return false;
-        }
-
-        $changelog = Changelog::where('analysis_id', $this->id)->first();
-        if ($this->status->value != 'done' || $this->ai_status->value != 'failed' || ($changelog && $changelog->status->value == 'approved')) {
-            return false;
-        }
-
-        return true;
     }
 }

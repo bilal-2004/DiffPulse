@@ -1,27 +1,24 @@
-DiffPulse backend - Part 5 "BEFORE" version (deliberately badly structured, for the refactoring section of the report)
-It works exactly like the good Part 5: same endpoints, same fields, and all 127 tests pass unchanged.
+DiffPulse backend - Part 5: AI review and Retry AI
+First:  git checkout main  ->  git pull  ->  git checkout -b feature/ai-review
+Then unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all".
 
-ORDER OF WORK
-  1. git checkout main  ->  git pull  ->  git checkout -b feature/ai-review
-  2. Unzip THIS zip into the repo root ("Yes to all").
-  3. cd backend -> composer install -> add the new .env.example lines to .env -> php artisan config:clear -> php artisan test (127 passed)
-  4. Commit it (see the Word file, section 2), then push.
-  5. Later: unzip diffpulse-backend-part5.zip (the GOOD one) over it, run the tests again (127 passed),
-     and commit that as the refactoring. It adds 4 new files and changes 6 files. Nothing has to be deleted.
-
-Files in this zip:
+Files in this zip (new and changed):
   backend/.env.example
+  backend/app/Exceptions/AiRetryInProgressException.php
+  backend/app/Exceptions/AiRetryNotAllowedException.php
   backend/app/Exceptions/AiUnavailableException.php
   backend/app/Http/Controllers/Api/AnalysisController.php
   backend/app/Http/Resources/AnalysisResource.php
   backend/app/Jobs/ProcessAnalysis.php
   backend/app/Jobs/RetryAiReview.php
+  backend/app/Policies/AnalysisPolicy.php
   backend/app/Providers/AppServiceProvider.php
   backend/app/Services/Ai/AiReviewer.php
   backend/app/Services/Ai/ClaudeReviewer.php
   backend/app/Services/Ai/Output/AiFindingOutput.php
   backend/app/Services/Ai/Output/AiReviewOutput.php
   backend/app/Services/Ai/Output/FileSummaryOutput.php
+  backend/app/Services/Analysis/AiReviewStep.php
   backend/app/Services/Analysis/AnalysisPipeline.php
   backend/app/Services/AnalysisService.php
   backend/app/Services/GitHub/ChangedFile.php
@@ -35,10 +32,12 @@ Files in this zip:
   backend/tests/TestCase.php
   backend/tests/Unit/ClaudeReviewerTest.php
 
-The GOOD zip later ADDS these 4 files (they do not exist in this bad version):
-  backend/app/Services/Analysis/AiReviewStep.php
-  backend/app/Policies/AnalysisPolicy.php
-  backend/app/Exceptions/AiRetryNotAllowedException.php
-  backend/app/Exceptions/AiRetryInProgressException.php
+THEN, in the backend folder, in this order:
+  1. composer install          (installs Anthropic's PHP library, listed in composer.json / composer.lock)
+  2. Add the new lines from .env.example to your own .env (ANTHROPIC_API_KEY=, AI_MODEL, AI_EFFORT, DB_QUEUE_RETRY_AFTER=960)
+  3. php artisan config:clear
+  4. php artisan test          (expect 127 passed; the tests never call the real AI)
+  5. Restart php artisan queue:work
 
-BEFORE YOU PUSH: "git status" must say "nothing to commit, working tree clean". Never commit .env.
+BEFORE YOU PUSH: run "git status". It must say "nothing to commit, working tree clean".
+Never commit your .env file (it holds your API key).
