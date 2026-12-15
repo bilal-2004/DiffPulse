@@ -24,8 +24,8 @@ class ProcessAnalysis implements ShouldQueue
     /** Run once only: a failed analysis is shown as failed, the user can submit again. */
     public int $tries = 1;
 
-    /** Give up after 5 minutes. */
-    public int $timeout = 300;
+    /** Give up after 15 minutes. */
+    public int $timeout = 900; // the AI review can take a few minutes
 
     public function __construct(public readonly Analysis $analysis) {}
 
@@ -36,7 +36,7 @@ class ProcessAnalysis implements ShouldQueue
     }
 
     /**
-     * Called by Laravel if the job itself dies (for example the 5 minute timeout),
+     * Called by Laravel if the job itself dies (for example after the 15 minute limit),
      * so the analysis never stays "in progress" forever.
      */
     public function failed(?Throwable $e): void

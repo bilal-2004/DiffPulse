@@ -48,5 +48,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('repositories/{repository}/analyses', [AnalysisController::class, 'store']);
     Route::get('analyses/{analysis}', [AnalysisController::class, 'show']);
 
+    // AI review (F20):
+    //   POST /api/analyses/{id}/retry-ai   run only the AI review again after it failed
+    Route::post('analyses/{analysis}/retry-ai', [AnalysisController::class, 'retryAi']);
+
     // Next parts (findings, review report, changelog) will be added here.
 });
