@@ -1,29 +1,44 @@
-DiffPulse backend - Part 4: Rule checks
-First:  git checkout main  ->  git pull  ->  git checkout -b feature/rule-checks
-Then unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all".
+DiffPulse backend - Part 5 "BEFORE" version (deliberately badly structured, for the refactoring section of the report)
+It works exactly like the good Part 5: same endpoints, same fields, and all 127 tests pass unchanged.
 
-NEW files (14)
-  backend/app/Services/Checks/RuleCheck.php
-  backend/app/Services/Checks/FindingDraft.php
-  backend/app/Services/Checks/SecretLeakCheck.php
-  backend/app/Services/Checks/DebugLeftoverCheck.php
-  backend/app/Services/Checks/MissingTestsCheck.php
-  backend/app/Services/Checks/LargeFileCheck.php
-  backend/app/Services/Checks/RuleChecks.php
-  backend/tests/Unit/ChangedFileTest.php
-  backend/tests/Unit/Checks/CheckTestHelpers.php
-  backend/tests/Unit/Checks/SecretLeakCheckTest.php
-  backend/tests/Unit/Checks/DebugLeftoverCheckTest.php
-  backend/tests/Unit/Checks/MissingTestsCheckTest.php
-  backend/tests/Unit/Checks/LargeFileCheckTest.php
-  backend/tests/Feature/RuleChecksPipelineTest.php
+ORDER OF WORK
+  1. git checkout main  ->  git pull  ->  git checkout -b feature/ai-review
+  2. Unzip THIS zip into the repo root ("Yes to all").
+  3. cd backend -> composer install -> add the new .env.example lines to .env -> php artisan config:clear -> php artisan test (127 passed)
+  4. Commit it (see the Word file, section 2), then push.
+  5. Later: unzip diffpulse-backend-part5.zip (the GOOD one) over it, run the tests again (127 passed),
+     and commit that as the refactoring. It adds 4 new files and changes 6 files. Nothing has to be deleted.
 
-CHANGED files (2)
-  backend/app/Services/GitHub/ChangedFile.php         (new addedLines() method)
-  backend/app/Services/Analysis/AnalysisPipeline.php  (runs the checks and saves findings)
+Files in this zip:
+  backend/.env.example
+  backend/app/Exceptions/AiUnavailableException.php
+  backend/app/Http/Controllers/Api/AnalysisController.php
+  backend/app/Http/Resources/AnalysisResource.php
+  backend/app/Jobs/ProcessAnalysis.php
+  backend/app/Jobs/RetryAiReview.php
+  backend/app/Providers/AppServiceProvider.php
+  backend/app/Services/Ai/AiReviewer.php
+  backend/app/Services/Ai/ClaudeReviewer.php
+  backend/app/Services/Ai/Output/AiFindingOutput.php
+  backend/app/Services/Ai/Output/AiReviewOutput.php
+  backend/app/Services/Ai/Output/FileSummaryOutput.php
+  backend/app/Services/Analysis/AnalysisPipeline.php
+  backend/app/Services/AnalysisService.php
+  backend/app/Services/GitHub/ChangedFile.php
+  backend/composer.json
+  backend/composer.lock
+  backend/config/services.php
+  backend/phpunit.xml
+  backend/routes/api.php
+  backend/tests/Fakes/FakeAiReviewer.php
+  backend/tests/Feature/AiReviewTest.php
+  backend/tests/TestCase.php
+  backend/tests/Unit/ClaudeReviewerTest.php
 
-Then:  cd backend  ->  php artisan test   (expect 116 passed)
-Restart "php artisan queue:work" so it picks up the new code.
+The GOOD zip later ADDS these 4 files (they do not exist in this bad version):
+  backend/app/Services/Analysis/AiReviewStep.php
+  backend/app/Policies/AnalysisPolicy.php
+  backend/app/Exceptions/AiRetryNotAllowedException.php
+  backend/app/Exceptions/AiRetryInProgressException.php
 
-BEFORE YOU PUSH: run "git status". It must say "nothing to commit, working tree clean".
-If it lists files, you have not committed them yet: git add them and commit first.
+BEFORE YOU PUSH: "git status" must say "nothing to commit, working tree clean". Never commit .env.
