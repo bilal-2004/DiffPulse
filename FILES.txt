@@ -1,19 +1,28 @@
-DiffPulse backend - Part 2: Members and roles
-First:  git checkout main  ->  git pull  ->  git checkout -b feature/members-and-roles
+DiffPulse backend - Part 3: Submit and fetch a PR
+First:  git checkout main  ->  git pull  ->  git checkout -b feature/pr-analysis
 Then unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all".
 
-NEW files (8)
-  backend/app/Policies/FindingPolicy.php
-  backend/app/Exceptions/LastMaintainerException.php
-  backend/app/Http/Requests/Members/AddMemberRequest.php
-  backend/app/Http/Resources/MemberResource.php
-  backend/app/Services/MemberService.php
-  backend/app/Http/Controllers/Api/MemberController.php
-  backend/tests/Feature/MemberTest.php
-  backend/tests/Feature/PermissionRulesTest.php
+NEW files (16)
+  backend/app/Support/GitHubPullRequestUrl.php
+  backend/app/Services/GitHub/PullRequest.php
+  backend/app/Services/GitHub/ChangedFile.php
+  backend/app/Services/Analysis/NoiseFilter.php
+  backend/app/Services/Analysis/AnalysisPipeline.php
+  backend/app/Services/AnalysisService.php
+  backend/app/Jobs/ProcessAnalysis.php
+  backend/app/Exceptions/InvalidPrUrlException.php
+  backend/app/Exceptions/PrNotFoundException.php
+  backend/app/Exceptions/EmptyDiffException.php
+  backend/app/Http/Requests/Analyses/SubmitAnalysisRequest.php
+  backend/app/Http/Resources/AnalysisResource.php
+  backend/app/Http/Controllers/Api/AnalysisController.php
+  backend/tests/Unit/GitHubPullRequestUrlTest.php
+  backend/tests/Unit/NoiseFilterTest.php
+  backend/tests/Feature/AnalysisTest.php
 
 CHANGED files (2)
-  backend/app/Policies/RepositoryPolicy.php   (3 new rules)
-  backend/routes/api.php                      (3 new routes)
+  backend/app/Services/GitHub/GitHubClient.php   (reads pull requests and their files)
+  backend/routes/api.php                         (3 new routes)
 
-Then:  cd backend  ->  php artisan test   (expect 63 passed)
+Then:  cd backend  ->  php artisan test   (expect 95 passed)
+To run it for real you need TWO terminals in backend:  php artisan serve   and   php artisan queue:work
