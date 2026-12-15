@@ -87,7 +87,17 @@ class AnalysisPipeline
             throw new EmptyDiffException;
         }
 
-        $analysis->update(['files_total' => count($useful), 'files_done' => 0]);
+        $analysis->update([
+            'files_total' => count($useful),
+            'files_done' => 0,
+            // Kept for the changelog draft: which files were added, changed or removed (F23).
+            'changed_files' => array_map(fn (ChangedFile $file) => [
+                'path' => $file->path,
+                'status' => $file->status,
+                'additions' => $file->additions,
+                'deletions' => $file->deletions,
+            ], $useful),
+        ]);
 
         return $useful;
     }

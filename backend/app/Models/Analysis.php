@@ -28,7 +28,7 @@ class Analysis extends Model
     protected $fillable = [
         'repository_id', 'submitted_by',
         'pr_url', 'pr_number', 'pr_title', 'head_sha',
-        'status', 'strategy', 'files_total', 'files_done',
+        'status', 'strategy', 'files_total', 'files_done', 'changed_files',
         'error_code', 'error_message',
         'ai_status', 'ai_error_code', 'ai_error_message',
         'summary', 'finished_at',
@@ -51,6 +51,7 @@ class Analysis extends Model
             'pr_number' => 'integer',
             'files_total' => 'integer',
             'files_done' => 'integer',
+            'changed_files' => 'array', // saved as JSON, read back as a PHP array
             'finished_at' => 'datetime',
         ];
     }

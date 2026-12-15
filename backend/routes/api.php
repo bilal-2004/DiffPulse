@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AnalysisController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ChangelogController;
 use App\Http\Controllers\Api\FindingController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\RepositoryController;
@@ -66,5 +67,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('analyses/{analysis}/review', [ReviewReportController::class, 'show']);
     Route::get('analyses/{analysis}/review/download', [ReviewReportController::class, 'download']);
 
-    // Next part (changelog) will be added here.
+    // Changelog (F23, F24):
+    //   GET  /api/analyses/{id}/changelog           the grouped draft (any member)
+    //   PUT  /api/analyses/{id}/changelog           save edits { markdown_body } (Maintainer)
+    //   POST /api/analyses/{id}/changelog/approve   approve; then it is read-only (Maintainer)
+    Route::get('analyses/{analysis}/changelog', [ChangelogController::class, 'show']);
+    Route::put('analyses/{analysis}/changelog', [ChangelogController::class, 'update']);
+    Route::post('analyses/{analysis}/changelog/approve', [ChangelogController::class, 'approve']);
 });
