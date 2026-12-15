@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AnalysisController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\RepositoryController;
@@ -39,5 +40,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('repositories/{repository}/members', [MemberController::class, 'store']);
     Route::delete('repositories/{repository}/members/{user}', [MemberController::class, 'destroy']);
 
-    // Next parts (analyses, findings, changelog) will be added here.
+    // Analyses (F9, F13, F15):
+    //   GET  /api/repositories/{id}/analyses   history, newest first (any member)
+    //   POST /api/repositories/{id}/analyses   submit a PR link (any member)
+    //   GET  /api/analyses/{id}                one analysis; polled every 2 seconds for progress
+    Route::get('repositories/{repository}/analyses', [AnalysisController::class, 'index']);
+    Route::post('repositories/{repository}/analyses', [AnalysisController::class, 'store']);
+    Route::get('analyses/{analysis}', [AnalysisController::class, 'show']);
+
+    // Next parts (findings, review report, changelog) will be added here.
 });
