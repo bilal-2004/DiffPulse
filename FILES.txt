@@ -1,43 +1,17 @@
-DiffPulse backend - Part 5: AI review and Retry AI
-First:  git checkout main  ->  git pull  ->  git checkout -b feature/ai-review
+DiffPulse backend - Part 6: Progress, caching and history
+First:  git checkout main  ->  git pull  ->  git checkout -b feature/analysis-cache
 Then unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all".
 
 Files in this zip (new and changed):
-  backend/.env.example
-  backend/app/Exceptions/AiRetryInProgressException.php
-  backend/app/Exceptions/AiRetryNotAllowedException.php
-  backend/app/Exceptions/AiUnavailableException.php
-  backend/app/Http/Controllers/Api/AnalysisController.php
-  backend/app/Http/Resources/AnalysisResource.php
-  backend/app/Jobs/ProcessAnalysis.php
-  backend/app/Jobs/RetryAiReview.php
-  backend/app/Policies/AnalysisPolicy.php
-  backend/app/Providers/AppServiceProvider.php
-  backend/app/Services/Ai/AiReviewer.php
-  backend/app/Services/Ai/ClaudeReviewer.php
-  backend/app/Services/Ai/Output/AiFindingOutput.php
-  backend/app/Services/Ai/Output/AiReviewOutput.php
-  backend/app/Services/Ai/Output/FileSummaryOutput.php
-  backend/app/Services/Analysis/AiReviewStep.php
-  backend/app/Services/Analysis/AnalysisPipeline.php
-  backend/app/Services/AnalysisService.php
-  backend/app/Services/GitHub/ChangedFile.php
-  backend/composer.json
-  backend/composer.lock
-  backend/config/services.php
-  backend/phpunit.xml
-  backend/routes/api.php
-  backend/tests/Fakes/FakeAiReviewer.php
-  backend/tests/Feature/AiReviewTest.php
-  backend/tests/TestCase.php
-  backend/tests/Unit/ClaudeReviewerTest.php
+  FILES.txt
+  backend/app/Http/Controllers/Api/AnalysisController.php      (changed)
+  backend/app/Services/AnalysisService.php                     (changed)
+  backend/tests/Feature/AnalysisTest.php                       (changed: one test)
+  backend/tests/Feature/AnalysisCacheTest.php                  (new)
 
-THEN, in the backend folder, in this order:
-  1. composer install          (installs Anthropic's PHP library, listed in composer.json / composer.lock)
-  2. Add the new lines from .env.example to your own .env (ANTHROPIC_API_KEY=, AI_MODEL, AI_EFFORT, DB_QUEUE_RETRY_AFTER=960)
-  3. php artisan config:clear
-  4. php artisan test          (expect 127 passed; the tests never call the real AI)
-  5. Restart php artisan queue:work
+No new packages and no .env changes this time. In the backend folder:
+  1. php artisan test          (expect 134 passed)
+  2. Restart php artisan queue:work
 
 BEFORE YOU PUSH: run "git status". It must say "nothing to commit, working tree clean".
-Never commit your .env file (it holds your API key).
+Never commit your .env file.
