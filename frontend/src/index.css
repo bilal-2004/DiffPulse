@@ -1,0 +1,82 @@
+
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: #26334D;
+  background: #E8EDF5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+@layer components {
+  .aurora-background {
+    background:
+      radial-gradient(
+        ellipse at 10% 10%,
+        rgba(185, 201, 232, 0.85),
+        transparent 45%
+      ),
+      radial-gradient(
+        ellipse at 90% 20%,
+        rgba(201, 184, 244, 0.65),
+        transparent 45%
+      ),
+      radial-gradient(
+        ellipse at 50% 100%,
+        rgba(186, 230, 253, 0.65),
+        transparent 50%
+      ),
+      #E8EDF5;
+  }
+
+  .glass-panel {
+    @apply rounded-glass border border-white/70
+    bg-white/40 backdrop-blur-xl shadow-glass;
+  }
+
+  .glass-button {
+    @apply rounded-xl bg-aurora-primary px-6 py-3
+    font-semibold text-white transition-all duration-300
+    hover:brightness-110 hover:shadow-floating
+    active:scale-95 focus-visible:outline
+    focus-visible:outline-2 focus-visible:outline-offset-2
+    focus-visible:outline-aurora-primary;
+  }
+}
+
+::selection {
+  background: #C9B8F4;
+  color: #26334D;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
