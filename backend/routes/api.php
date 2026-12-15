@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Api\AnalysisController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FindingController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\RepositoryController;
+use App\Http\Controllers\Api\ReviewReportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -52,5 +54,17 @@ Route::middleware('auth:sanctum')->group(function () {
     //   POST /api/analyses/{id}/retry-ai   run only the AI review again after it failed
     Route::post('analyses/{analysis}/retry-ai', [AnalysisController::class, 'retryAi']);
 
-    // Next parts (findings, review report, changelog) will be added here.
+    // Findings (F21):
+    //   GET   /api/analyses/{id}/findings   the findings of a finished analysis (any member)
+    //   PATCH /api/findings/{id}            accept or dismiss { decision, reason? }
+    Route::get('analyses/{analysis}/findings', [FindingController::class, 'index']);
+    Route::patch('findings/{finding}', [FindingController::class, 'update']);
+
+    // Review report (F22):
+    //   GET /api/analyses/{id}/review            { markdown_body }
+    //   GET /api/analyses/{id}/review/download   the same report as a .md file
+    Route::get('analyses/{analysis}/review', [ReviewReportController::class, 'show']);
+    Route::get('analyses/{analysis}/review/download', [ReviewReportController::class, 'download']);
+
+    // Next part (changelog) will be added here.
 });
