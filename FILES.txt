@@ -1,23 +1,19 @@
-DiffPulse backend - Part 1: Repositories
-Unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all" to replace files.
+DiffPulse backend - Part 2: Members and roles
+First:  git checkout main  ->  git pull  ->  git checkout -b feature/members-and-roles
+Then unzip into the ROOT of the repo (the folder that has backend/ and frontend/). Say "Yes to all".
 
-NEW files (12)
-  backend/app/Support/GitHubRepositoryUrl.php
-  backend/app/Services/GitHub/GitHubClient.php
-  backend/app/Exceptions/PrivateRepositoryException.php
-  backend/app/Exceptions/GitHubRateLimitedException.php
-  backend/app/Exceptions/GitHubUnavailableException.php
-  backend/app/Services/RepositoryService.php
-  backend/app/Policies/RepositoryPolicy.php
-  backend/app/Http/Requests/Repositories/StoreRepositoryRequest.php
-  backend/app/Http/Resources/RepositoryResource.php
-  backend/app/Http/Controllers/Api/RepositoryController.php
-  backend/tests/Unit/GitHubRepositoryUrlTest.php
-  backend/tests/Feature/RepositoryTest.php
+NEW files (8)
+  backend/app/Policies/FindingPolicy.php
+  backend/app/Exceptions/LastMaintainerException.php
+  backend/app/Http/Requests/Members/AddMemberRequest.php
+  backend/app/Http/Resources/MemberResource.php
+  backend/app/Services/MemberService.php
+  backend/app/Http/Controllers/Api/MemberController.php
+  backend/tests/Feature/MemberTest.php
+  backend/tests/Feature/PermissionRulesTest.php
 
-CHANGED files (3)
-  backend/routes/api.php          (3 new routes)
-  backend/config/services.php     (optional GitHub token setting)
-  backend/.env.example            (GITHUB_TOKEN= line at the end)
+CHANGED files (2)
+  backend/app/Policies/RepositoryPolicy.php   (3 new rules)
+  backend/routes/api.php                      (3 new routes)
 
-Then:  cd backend  ->  php artisan test   (expect 46 passed)
+Then:  cd backend  ->  php artisan test   (expect 63 passed)
