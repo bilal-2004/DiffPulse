@@ -25,6 +25,7 @@ CREATE TABLE `analyses` (
   `strategy` varchar(20) DEFAULT NULL,
   `files_total` int(10) unsigned NOT NULL DEFAULT 0,
   `files_done` int(10) unsigned NOT NULL DEFAULT 0,
+  `changed_files` json DEFAULT NULL,
   `error_code` varchar(255) DEFAULT NULL,
   `error_message` text DEFAULT NULL,
   `ai_status` varchar(20) NOT NULL DEFAULT 'pending',
@@ -225,7 +226,8 @@ INSERT INTO `migrations` VALUES
 (6,'2026_12_15_000003_create_analyses_table',1),
 (7,'2026_12_15_000004_create_findings_table',1),
 (8,'2026_12_15_000005_create_changelogs_table',1),
-(9,'2026_12_15_000006_create_personal_access_tokens_table',1);
+(9,'2026_12_15_000006_create_personal_access_tokens_table',1),
+(10,'2026_12_15_000007_add_changed_files_to_analyses_table',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `password_reset_tokens`;
